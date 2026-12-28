@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+AUDIO_FILE="$1"
+IMAGES_DIR="02-images"
+OUTPUT_DIR="03-videos"
+FILE_BASE=$(basename "$AUDIO_FILE" .mp3)
+ffmpeg -stream_loop -1 -framerate 1/5 -pattern_type glob -i "$IMAGES_DIR/*.jpg" -i "$AUDIO_FILE" \
+  -vf "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,format=yuv420p" \
+  -c:v libopenh264 -b:v 2M -r 30 -c:a aac -b:a 192k -shortest "$OUTPUT_DIR/$FILE_BASE.mp4"
